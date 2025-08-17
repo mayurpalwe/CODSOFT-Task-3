@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Modern Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Calculator container */
+    .calculator {
+      width: 350px;
+      background: #1c1c1c;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    }
+
+    /* Display screen */
+    .display {
+      background-color: #111;
+      color: #0f0;
+      font-size: 2.4rem;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: right;
+      margin-bottom: 25px;
+      overflow-x: auto;
+      box-shadow: inset 0 0 10px #000;
+    }
+
+    /* Buttons grid */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    /* Button base styles */
+    .buttons button {
+      padding: 20px;
+      font-size: 1.5rem;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      background: linear-gradient(to bottom, #2c2c2c, #1c1c1c);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      transition: transform 0.1s, background 0.3s;
+    }
+
+    .buttons button:hover {
+      background: linear-gradient(to bottom, #3a3a3a, #2a2a2a);
+      transform: scale(1.05);
+    }
+
+    .buttons .operator {
+      background: linear-gradient(to bottom, #f57c00, #ef6c00);
+    }
+
+    .buttons .operator:hover {
+      background: linear-gradient(to bottom, #ff9800, #f57c00);
+    }
+
+    .buttons .clear {
+      background: linear-gradient(to bottom, #d32f2f, #c62828);
+    }
+
+    .buttons .clear:hover {
+      background: linear-gradient(to bottom, #f44336, #e53935);
+    }
+
+    .buttons .equals {
+      background: linear-gradient(to bottom, #1976d2, #1565c0);
+      grid-column: span 2;
+    }
+
+    .buttons .equals:hover {
+      background: linear-gradient(to bottom, #2196f3, #1e88e5);
+    }
+
+    /* Responsive zero */
+    .buttons .zero {
+      grid-column: span 2;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 400px) {
+      .calculator {
+        width: 90%;
+        padding: 15px;
+      }
+
+      .buttons button {
+        font-size: 1.2rem;
+        padding: 15px;
+      }
+
+      .display {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="buttons">
+    <button class="clear">C</button>
+    <button class="operator">/</button>
+    <button class="operator">*</button>
+    <button class="operator">-</button>
+
+    <button>7</button>
+    <button>8</button>
+    <button>9</button>
+    <button class="operator">+</button>
+
+    <button>4</button>
+    <button>5</button>
+    <button>6</button>
+    <button>.</button>
+
+    <button>1</button>
+    <button>2</button>
+    <button>3</button>
+    <button class="equals">=</button>
+
+    <button class="zero">0</button>
+  </div>
+</div>
+
+<script>
+  // Getting the display element and all buttons
+  const display = document.getElementById('display');
+  const buttons = document.querySelectorAll('.buttons button');
+
+  // Variable to store the current input and a flag to detect result display
+  let currentInput = '';
+  let resultDisplayed = false;
+
+  // Attach click event to each button
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      const value = button.textContent;
+
+      // Clear button resets everything
+      if (value === 'C') {
+        currentInput = '';
+        display.textContent = '0';
+        resultDisplayed = false;
+        return;
+      }
+
+      // Equals button calculates the result
+      if (value === '=') {
+        try {
+          const evaluatedResult = eval(currentInput); // Use caution with eval
+          display.textContent = evaluatedResult;
+          currentInput = evaluatedResult.toString();
+          resultDisplayed = true;
+        } catch (error) {
+          display.textContent = 'Error';
+          currentInput = '';
+        }
+        return;
+      }
+
+      // Prevent multiple operators in a row
+      const lastChar = currentInput.slice(-1);
+      const operators = ['+', '-', '*', '/'];
+      if (operators.includes(value)) {
+        if (operators.includes(lastChar)) {
+          currentInput = currentInput.slice(0, -1);
+        }
+      }
+
+      // Reset input if previous result was shown
+      if (resultDisplayed && !operators.includes(value)) {
+        currentInput = '';
+        resultDisplayed = false;
+      }
+
+      // Append clicked value
+      currentInput += value;
+      display.textContent = currentInput;
+    });
+  });
+</script>
+
+</body>
+</html>
